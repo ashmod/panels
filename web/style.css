@@ -663,6 +663,12 @@ kbd {
   box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 18px 50px rgb(0 0 0 / 0.22);
 }
 .viewer img.dragging { transition: none; }
+@media (min-width: 721px) {
+  .viewer img {
+    max-width: min(calc(100vw - 160px), 1600px);
+    max-height: calc(100dvh - 200px);
+  }
+}
 @media (hover: none) and (pointer: coarse) {
   .viewer {
     background: color-mix(in oklab, var(--board) 94%, transparent);
