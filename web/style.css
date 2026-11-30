@@ -388,32 +388,38 @@ kbd {
 .scroller { display: flex; align-items: center; }
 .scroller > .scroll-row { flex: 1; min-width: 0; }
 .scroll-row::-webkit-scrollbar { display: none; }
+.scroller { --btn-room: 50px; }
 .scroll-btn {
-  flex: none; width: 0; height: 38px; margin: 0; padding: 0;
-  display: grid; place-items: center; overflow: hidden;
+  position: relative; z-index: 1;
+  flex: none; width: 38px; height: 38px; margin: 0; padding: 0;
+  display: grid; place-items: center;
   border: 0; border-radius: 50%;
   box-shadow: inset 0 0 0 1.5px var(--rule);
   background: none; color: var(--ink);
   visibility: hidden; opacity: 0;
-  transition: width 0.2s ease, margin 0.2s ease, opacity 0.15s, visibility 0.2s, background 0.15s, box-shadow 0.15s;
+  transition: opacity 0.15s, visibility 0.15s, background 0.15s, box-shadow 0.15s;
 }
-.can-left > .prev, .can-right > .next { width: 38px; visibility: visible; opacity: 1; }
-.can-left > .prev { margin-right: 12px; }
-.can-right > .next { margin-left: 12px; }
+.scroll-btn.prev { margin-right: -38px; }
+.scroll-btn.next { margin-left: -38px; }
+.can-left > .prev, .can-right > .next { visibility: visible; opacity: 1; }
 .scroll-btn:hover, .scroll-btn.is-gliding { box-shadow: inset 0 0 0 1.5px var(--ink-soft); background: var(--hover); }
 .can-right > .scroll-row {
-  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 80px), transparent);
-  mask-image: linear-gradient(90deg, #000 calc(100% - 80px), transparent);
+  clip-path: inset(0 var(--btn-room) 0 0);
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - var(--btn-room) - 80px), transparent calc(100% - var(--btn-room)));
+  mask-image: linear-gradient(90deg, #000 calc(100% - var(--btn-room) - 80px), transparent calc(100% - var(--btn-room)));
 }
 .can-left > .scroll-row {
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 80px);
-  mask-image: linear-gradient(90deg, transparent, #000 80px);
+  clip-path: inset(0 0 0 var(--btn-room));
+  -webkit-mask-image: linear-gradient(90deg, transparent var(--btn-room), #000 calc(var(--btn-room) + 80px));
+  mask-image: linear-gradient(90deg, transparent var(--btn-room), #000 calc(var(--btn-room) + 80px));
 }
 .can-left.can-right > .scroll-row {
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 80px, #000 calc(100% - 80px), transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 80px, #000 calc(100% - 80px), transparent);
+  clip-path: inset(0 var(--btn-room));
+  -webkit-mask-image: linear-gradient(90deg, transparent var(--btn-room), #000 calc(var(--btn-room) + 80px), #000 calc(100% - var(--btn-room) - 80px), transparent calc(100% - var(--btn-room)));
+  mask-image: linear-gradient(90deg, transparent var(--btn-room), #000 calc(var(--btn-room) + 80px), #000 calc(100% - var(--btn-room) - 80px), transparent calc(100% - var(--btn-room)));
 }
 @media (hover: none) {
+  .scroller { --btn-room: 0px; }
   .scroll-btn { display: none; }
 }
 .cast-scroller { flex: none; align-items: flex-end; }
