@@ -29,10 +29,10 @@ export function currentView() {
 
 export const SITE_TITLE = 'panels by shehab';
 
-export const stripPath = (s, view = 'read') => `/${view}/${enc(s.endpoint)}/${enc(s.date)}`;
+export const stripPath = (s) => `/strip/${enc(s.endpoint)}/${enc(s.date)}`;
 
 export function linkedStrip() {
-  const m = location.pathname.match(/^\/(?:read|strip)\/([^/]+)\/([^/]+)\/?$/);
+  const m = location.pathname.match(/^\/strip\/([^/]+)\/([^/]+)\/?$/);
   if (!m) return null;
   try {
     return { ep: decodeURIComponent(m[1]), date: decodeURIComponent(m[2]) };

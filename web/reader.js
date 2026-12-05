@@ -4,8 +4,7 @@ import {
   comicTitle, faceHtml, isFav, ownTitle, paint, paintFav, plateOf, state, stripLabel,
 } from './state.js';
 import {
-  $, $$, currentView, esc, formatDate, isOpen, linkedStrip, motion, pick, reduceMotion, SITE_TITLE,
-  stripPath,
+  $, $$, currentView, esc, formatDate, isOpen, motion, pick, reduceMotion, SITE_TITLE,
 } from './util.js';
 
 const STARTERS = [
@@ -134,7 +133,7 @@ async function present(ep, promise, date) {
     if (token !== state.token) return;
     state.strip = strip;
     showStrip(strip);
-    syncUrl();
+    syncTitle();
     prefetchNext();
   } catch {
     if (token !== state.token) return;
@@ -188,36 +187,19 @@ export function renderStage() {
     setStageMode('empty');
     wipeTo(null);
     renderStarters();
-    syncUrl();
+    syncTitle();
     return;
   }
   if (!state.stageEp || !state.selected.includes(state.stageEp)) shuffle();
-  syncUrl();
+  syncTitle();
 }
 
-// Replacing rather than pushing keeps Back meaning "leave the reader", not "previous strip".
-function syncUrl() {
+function syncTitle() {
   if (currentView() !== 'read' || (state.stageEp && !state.strip)) return;
   const { strip } = state;
-  const path = strip ? stripPath(strip) : '/';
-  if (location.pathname !== path) history.replaceState(null, '', path);
   document.title = strip
     ? `${comicTitle(strip.endpoint)} · ${stripLabel(strip, 'short')} | panels`
     : SITE_TITLE;
-}
-
-const isShowing = ({ ep, date }) => (state.strip
-  ? state.strip.endpoint === ep && state.strip.date === date
-  : state.lastRequest?.ep === ep && state.lastRequest.date === date);
-
-export function showRead() {
-  const linked = linkedStrip();
-  if (!linked || !state.byEp.has(linked.ep)) {
-    renderStage();
-    return;
-  }
-  if (isShowing(linked)) syncUrl();
-  else read(linked.ep, linked.date);
 }
 
 const picks = new Set();

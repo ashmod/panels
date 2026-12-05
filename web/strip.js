@@ -1,11 +1,12 @@
 import { badgeUrl, fetchStrip, imageUrl } from './api.js';
 import { toggleFav } from './favorites.js';
 import { addComic } from './library.js';
+import { read } from './reader.js';
 import { navigate } from './router.js';
 import { downloadStrip, paintShare, shareStrip, warmShare } from './share.js';
 import { comicTitle, favKey, isFav, ownTitle, paint, paintFav, state, stripLabel } from './state.js';
 import { openViewer } from './viewer.js';
-import { $, formatDate, linkedStrip, stripPath } from './util.js';
+import { $, formatDate, linkedStrip } from './util.js';
 
 let shown = null;
 let shownTitle = '';
@@ -51,7 +52,8 @@ function fill(strip) {
   $('#sharedReadLabel').textContent = `Read more ${title}`;
   $('#sharedRead').onclick = () => {
     addComic(ep);
-    navigate(stripPath(strip));
+    read(ep, strip.date);
+    navigate('/');
   };
   $('#sharedFoot').hidden = false;
   setTitle(`${title} · ${stripLabel(strip, 'short')}`);

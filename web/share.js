@@ -102,7 +102,7 @@ async function asPng(file) {
 }
 
 async function shareLink(strip) {
-  const url = new URL(stripPath(strip, 'strip'), location.origin).href;
+  const url = new URL(stripPath(strip), location.origin).href;
   if (mode === 'copyLink') {
     try {
       await navigator.clipboard.writeText(url);

@@ -1,6 +1,6 @@
 import { renderFavorites } from './favorites.js';
 import { renderFeedFilter, resetFeed } from './feed.js';
-import { showRead } from './reader.js';
+import { renderStage } from './reader.js';
 import { renderSharedStrip } from './strip.js';
 import { $, $$, currentView, SITE_TITLE } from './util.js';
 
@@ -14,7 +14,7 @@ export function route() {
     if (a.dataset.view === v) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   });
-  if (v === 'read') showRead();
+  if (v === 'read') renderStage();
   else if (v === 'strip') renderSharedStrip();
   else document.title = SITE_TITLE;
   if (v === 'feed') {

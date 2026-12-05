@@ -32,7 +32,7 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         )
         .nest_service("/api/badges", ServeDir::new(badges_dir))
         .route_service("/feed", ServeFile::new("web/index.html"))
-        .route("/read/{endpoint}/{date}", get(read::strip_page))
+        .route("/read/{endpoint}/{date}", get(read::legacy_reader_link))
         .route("/strip/{endpoint}/{date}", get(read::strip_page))
         .fallback_service(ServeDir::new("web").fallback(ServeFile::new("web/index.html")))
         // The page's ES modules import each other, so a browser mixing a freshly fetched module

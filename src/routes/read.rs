@@ -2,8 +2,8 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use axum::extract::{Path, State};
-use axum::http::{HeaderMap, StatusCode};
-use axum::response::{Html, IntoResponse, Response};
+use axum::http::{HeaderMap, StatusCode, Uri};
+use axum::response::{Html, IntoResponse, Redirect, Response};
 use chrono::NaiveDate;
 
 use crate::AppState;
@@ -56,6 +56,10 @@ pub async fn strip_page(
     let author = comic.and_then(|c| c.author.as_deref());
     let preview = preview(&origin, &strip, comic_title, author);
     Html(with_preview(&html, &preview)).into_response()
+}
+
+pub async fn legacy_reader_link(uri: Uri) -> Redirect {
+    Redirect::permanent(&uri.path().replacen("/read/", "/strip/", 1))
 }
 
 fn origin(headers: &HeaderMap) -> Option<String> {
@@ -262,7 +266,7 @@ mod tests {
             title: "Tom & \"Jerry\"".into(),
             description: "<b>desc</b>".into(),
             image_alt: "alt".into(),
-            page_url: "https://example.test/read/a/b".into(),
+            page_url: "https://example.test/strip/a/b".into(),
             image_url: "https://example.test/api/comics/a/b/image".into(),
         };
         let page = with_preview(PAGE, &p);
