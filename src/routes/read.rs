@@ -9,7 +9,7 @@ use chrono::NaiveDate;
 use crate::AppState;
 use crate::models::ComicStrip;
 
-const INDEX_HTML: &str = "web/index.html";
+pub(crate) const INDEX_HTML: &str = "web/index.html";
 // Link previews only need the strip's metadata; a slow source shouldn't hold back the page itself.
 const LOOKUP_WAIT: Duration = Duration::from_secs(2);
 
@@ -62,7 +62,7 @@ pub async fn legacy_reader_link(uri: Uri) -> Redirect {
     Redirect::permanent(&uri.path().replacen("/read/", "/strip/", 1))
 }
 
-fn origin(headers: &HeaderMap) -> Option<String> {
+pub(crate) fn origin(headers: &HeaderMap) -> Option<String> {
     let header = |name: &str| headers.get(name).and_then(|v| v.to_str().ok());
     let host = header("x-forwarded-host").or_else(|| header("host"))?;
     let safe = |c: char| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | ':' | '[' | ']');

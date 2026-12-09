@@ -102,3 +102,89 @@ async fn deterministic_image_endpoint_keeps_long_cache() {
         "public, max-age=86400, s-maxage=604800"
     );
 }
+
+async fn get_page(uri: &str) -> axum::response::Response {
+    test_app()
+        .oneshot(
+            Request::builder()
+                .uri(uri)
+                .header(header::HOST, "panels.example")
+                .header("x-forwarded-proto", "https")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap()
+}
+
+async fn body_text(response: axum::response::Response) -> String {
+    let bytes = axum::body::to_bytes(response.into_body(), usize::MAX)
+        .await
+        .unwrap();
+    String::from_utf8(bytes.to_vec()).unwrap()
+}
+
+#[tokio::test]
+async fn app_pages_are_served() {
+    for uri in ["/", "/feed", "/favorites"] {
+        let response = get_page(uri).await;
+        assert_eq!(response.status(), StatusCode::OK, "{uri}");
+        assert!(body_text(response).await.contains("<html"), "{uri}");
+    }
+}
+
+#[tokio::test]
+async fn unknown_paths_are_not_found() {
+    for uri in ["/definitely-not-a-page", "/feed/extra", "/api/nope"] {
+        assert_eq!(get_page(uri).await.status(), StatusCode::NOT_FOUND, "{uri}");
+    }
+}
+
+#[tokio::test]
+async fn personal_and_shared_strip_pages_are_noindex() {
+    for uri in ["/favorites", "/strip/test/2025-01-01"] {
+        let response = get_page(uri).await;
+        assert_eq!(response.status(), StatusCode::OK, "{uri}");
+        assert_eq!(
+            response.headers().get("x-robots-tag").unwrap(),
+            "noindex",
+            "{uri}"
+        );
+    }
+    for uri in ["/", "/feed"] {
+        assert!(
+            get_page(uri).await.headers().get("x-robots-tag").is_none(),
+            "{uri}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn robots_txt_allows_crawling_and_points_to_sitemap() {
+    let response = get_page("/robots.txt").await;
+    assert_eq!(response.status(), StatusCode::OK);
+    assert!(
+        response.headers()[header::CONTENT_TYPE]
+            .to_str()
+            .unwrap()
+            .starts_with("text/plain")
+    );
+    let body = body_text(response).await;
+    assert!(body.contains("User-agent: *\nDisallow:\n"));
+    assert!(body.contains("Sitemap: https://panels.example/sitemap.xml"));
+}
+
+#[tokio::test]
+async fn sitemap_lists_the_home_page() {
+    let response = get_page("/sitemap.xml").await;
+    assert_eq!(response.status(), StatusCode::OK);
+    assert!(
+        response.headers()[header::CONTENT_TYPE]
+            .to_str()
+            .unwrap()
+            .starts_with("application/xml")
+    );
+    let body = body_text(response).await;
+    assert!(body.contains("<loc>https://panels.example/</loc>"));
+    assert_eq!(body.matches("<loc>").count(), 1);
+}
