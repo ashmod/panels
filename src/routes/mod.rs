@@ -29,7 +29,7 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/api/comics/{endpoint}/{date}", get(strips::get_strip))
         .route(
             "/api/comics/{endpoint}/{date}/image",
-            get(proxy::proxy_image),
+            get(proxy::proxy_image).layer(noindex()),
         )
         .nest_service("/api/badges", ServeDir::new(badges_dir))
         .route_service("/feed", ServeFile::new("web/index.html"))

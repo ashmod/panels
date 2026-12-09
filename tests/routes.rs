@@ -141,8 +141,12 @@ async fn unknown_paths_are_not_found() {
 }
 
 #[tokio::test]
-async fn personal_and_shared_strip_pages_are_noindex() {
-    for uri in ["/favorites", "/strip/test/2025-01-01"] {
+async fn personal_pages_and_strips_are_noindex() {
+    for uri in [
+        "/favorites",
+        "/strip/test/2025-01-01",
+        "/api/comics/test/2025-01-01/image",
+    ] {
         let response = get_page(uri).await;
         assert_eq!(response.status(), StatusCode::OK, "{uri}");
         assert_eq!(
