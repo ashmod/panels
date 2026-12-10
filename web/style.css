@@ -233,6 +233,10 @@ kbd {
   margin-right: -8px;
   border: 0; background: none;
 }
+.cast-member[data-ep="xkcd"] {
+  margin-left: calc(var(--cast-w) * -0.13);
+  margin-right: calc(-8px - var(--cast-w) * 0.13);
+}
 .cast-member > img {
   position: absolute; left: 0; bottom: calc(var(--cast-w) * -0.5);
   width: var(--cast-w); height: auto;
