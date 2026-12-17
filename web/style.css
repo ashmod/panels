@@ -306,6 +306,16 @@ kbd {
   opacity: 0; transition: opacity 0.3s;
 }
 .strip-img.ready { opacity: 1; }
+.strip-area.is-tall {
+  overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin;
+  outline-offset: -3px;
+}
+.strip-area.is-tall:not(.is-end) {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), transparent);
+}
+.strip-area.is-tall .strip-img { position: static; display: block; max-height: none; margin: 0 auto; }
 
 .dots {
   background-image: radial-gradient(circle, rgb(0 0 0 / 0.26) 1.7px, transparent 2.3px);
@@ -630,7 +640,7 @@ kbd {
 .shared-head .letter { font-size: var(--step-4); }
 .shared-date { margin-left: auto; padding-top: 8px; font-weight: 650; font-variant-numeric: tabular-nums; }
 .shared-strip { display: grid; place-items: center; min-height: 120px; }
-.shared-strip img { display: block; max-width: 100%; max-height: 72vh; cursor: zoom-in; background: #fff; }
+.shared-strip img { display: block; max-width: 100%; cursor: zoom-in; background: #fff; }
 .shared-strip .dots { width: 100%; aspect-ratio: 3.2 / 1; }
 .shared-status {
   display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 32px 0; text-align: center;
@@ -673,6 +683,13 @@ kbd {
   box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08), 0 18px 50px rgb(0 0 0 / 0.22);
 }
 .viewer img.dragging { transition: none; }
+.viewer.is-tall .viewer-stage {
+  overflow: auto; overscroll-behavior: contain;
+  align-items: flex-start; justify-content: flex-start;
+}
+.viewer.is-tall .viewer-stage, .viewer.is-tall .viewer-wrap { touch-action: pan-x pan-y; }
+.viewer.is-tall .viewer-wrap { margin: 0 auto; }
+.viewer.is-tall img { max-width: none; max-height: none; transition: none; }
 @media (min-width: 721px) {
   .viewer img {
     max-width: min(calc(100vw - 160px), 1600px);

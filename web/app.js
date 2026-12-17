@@ -2,12 +2,16 @@ import { getJson } from './api.js';
 import { exportFavorites, importFavorites, toggleFav } from './favorites.js';
 import { initFeed } from './feed.js';
 import { clearComics, closeLibrary, feelingLucky, openLibrary, setQuery, toggleFilters } from './library.js';
-import { readLatest, renderCast, shuffle, showBootError, step } from './reader.js';
+import {
+  initReader, readLatest, renderCast, scrollStrip, shuffle, showBootError, step,
+} from './reader.js';
 import { initRouter, route } from './router.js';
 import { initScroller } from './scroller.js';
 import { paintShare, shareLinks } from './share.js';
 import { persist, state } from './state.js';
-import { closeViewer, initViewer, openViewer, zoomBy } from './viewer.js';
+import {
+  closeViewer, initViewer, openViewer, scrollViewer, zoomBy,
+} from './viewer.js';
 import { $, $$, currentView, isOpen } from './util.js';
 
 function applyTheme(theme) {
@@ -23,6 +27,7 @@ function onKey(e) {
     if (e.key === 'Escape') closeViewer();
     if (e.key === '+' || e.key === '=') zoomBy(0.2);
     if (e.key === '-') zoomBy(-0.2);
+    if (scrollViewer(e.key)) e.preventDefault();
     return;
   }
   if (isOpen('library')) {
@@ -37,6 +42,10 @@ function onKey(e) {
   }
   if (currentView() !== 'read' || !state.selected.length) return;
   if (e.target.closest('button, a, label') && (e.key === ' ' || e.key === 'Enter')) return;
+  if (scrollStrip(e.key)) {
+    e.preventDefault();
+    return;
+  }
   const actions = {
     ' ': shuffle,
     s: shuffle,
@@ -84,6 +93,7 @@ function bind() {
     applyTheme(next);
     persist('theme', next);
   };
+  initReader();
   initViewer();
   initFeed();
   initRouter();

@@ -40,3 +40,21 @@ export function linkedStrip() {
     return null;
   }
 }
+
+const READABLE_SCALE = 0.6;
+
+export function tooTallToFit(img, boxW, boxH) {
+  const { naturalWidth: w, naturalHeight: h } = img;
+  if (!w || !h || !boxW || !boxH) return false;
+  const scale = boxH / h;
+  return scale < boxW / w && scale < READABLE_SCALE;
+}
+
+const KEY_SCROLL = { ArrowDown: 0.15, ArrowUp: -0.15, PageDown: 0.9, PageUp: -0.9 };
+
+export function scrollByKey(el, key) {
+  const step = KEY_SCROLL[key];
+  if (!step || el.scrollHeight <= el.clientHeight) return false;
+  el.scrollBy({ top: step * el.clientHeight, behavior: motion() });
+  return true;
+}

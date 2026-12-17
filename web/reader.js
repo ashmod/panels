@@ -4,7 +4,8 @@ import {
   comicTitle, faceHtml, isFav, ownTitle, paint, paintFav, plateOf, state, stripLabel,
 } from './state.js';
 import {
-  $, $$, currentView, esc, formatDate, isOpen, motion, pick, reduceMotion, SITE_TITLE,
+  $, $$, currentView, esc, formatDate, isOpen, motion, pick, reduceMotion, scrollByKey, SITE_TITLE,
+  tooTallToFit,
 } from './util.js';
 
 const STARTERS = [
@@ -43,6 +44,45 @@ function wipeTo(ep) {
   };
 }
 
+function syncStripEnd() {
+  const area = $('#stripArea');
+  area.classList.toggle('is-end', area.scrollTop + area.clientHeight >= area.scrollHeight - 2);
+}
+
+function unfitStrip() {
+  const area = $('#stripArea');
+  area.scrollTop = 0;
+  area.classList.remove('is-tall', 'is-end');
+  area.removeAttribute('tabindex');
+}
+
+function fitStrip() {
+  const area = $('#stripArea');
+  const img = $('#stripImg');
+  if (!img.classList.contains('ready')) return;
+  const { width, height } = area.getBoundingClientRect();
+  const tall = tooTallToFit(img, width, height);
+  img.style.width = `${img.naturalWidth * (tall ? 1 : UPSCALE)}px`;
+  if (!tall) {
+    unfitStrip();
+    return;
+  }
+  area.classList.add('is-tall');
+  area.tabIndex = 0;
+  syncStripEnd();
+}
+
+export function scrollStrip(key) {
+  const area = $('#stripArea');
+  return area.classList.contains('is-tall') && scrollByKey(area, key);
+}
+
+export function initReader() {
+  const area = $('#stripArea');
+  area.addEventListener('scroll', syncStripEnd, { passive: true });
+  new ResizeObserver(fitStrip).observe(area);
+}
+
 export function setStageMode(mode) {
   const empty = mode === 'empty';
   $('#stageEmpty').hidden = !empty;
@@ -62,6 +102,7 @@ function showLoading(ep, token) {
   $('#latestBtn').hidden = true;
   $('#favBtn').disabled = true;
   $('#stripImg').classList.remove('ready');
+  unfitStrip();
   $('#stripDots').hidden = false;
   const status = $('#stripStatus');
   status.hidden = true;
@@ -91,10 +132,11 @@ function showStrip(strip) {
   const img = $('#stripImg');
   img.classList.remove('ready');
   img.style.width = '';
+  unfitStrip();
   img.alt = `${title}, ${formatDate(strip.date)}`;
   img.onload = () => {
-    img.style.width = `${img.naturalWidth * UPSCALE}px`;
     img.classList.add('ready');
+    fitStrip();
   };
   img.src = imageUrl(strip);
   syncFavButton();

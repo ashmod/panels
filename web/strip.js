@@ -6,7 +6,7 @@ import { navigate } from './router.js';
 import { downloadStrip, paintShare, shareStrip, warmShare } from './share.js';
 import { comicTitle, favKey, isFav, ownTitle, paint, paintFav, state, stripLabel } from './state.js';
 import { openViewer } from './viewer.js';
-import { $, formatDate, linkedStrip } from './util.js';
+import { $, currentView, formatDate, linkedStrip, tooTallToFit } from './util.js';
 
 let shown = null;
 let shownTitle = '';
@@ -16,6 +16,18 @@ function setTitle(text) {
   shownTitle = `${text} | panels`;
   document.title = shownTitle;
 }
+
+const MAX_VH = 72;
+
+function fitShared() {
+  const img = $('#sharedImg');
+  const tall = tooTallToFit(img, img.parentElement.clientWidth, (innerHeight * MAX_VH) / 100);
+  img.style.maxHeight = tall ? 'none' : `${MAX_VH}vh`;
+}
+
+addEventListener('resize', () => {
+  if (currentView() === 'strip') fitShared();
+});
 
 function showFailed() {
   $('#sharedDots').hidden = true;
@@ -34,6 +46,8 @@ function fill(strip) {
 
   const img = $('#sharedImg');
   img.alt = `${title}, ${formatDate(strip.date)}`;
+  img.style.maxHeight = `${MAX_VH}vh`;
+  img.onload = fitShared;
   img.src = imageUrl(strip);
   img.onclick = () => openViewer(strip);
   img.hidden = false;

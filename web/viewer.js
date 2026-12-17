@@ -2,14 +2,15 @@ import { imageUrl } from './api.js';
 import { toggleFav } from './favorites.js';
 import { downloadStrip, paintShare, shareStrip, warmShare } from './share.js';
 import { comicTitle, favKey, isFav, paintFav, state } from './state.js';
-import { $, formatDate, isOpen } from './util.js';
+import { $, formatDate, isOpen, scrollByKey, tooTallToFit } from './util.js';
 
 const MIN = 1;
 const MAX = 5;
 
 const zoom = { scale: 1, offset: { x: 0, y: 0 }, dragging: false };
-const view = { strip: null, opener: null };
+const view = { strip: null, opener: null, tall: false, base: 0 };
 let dragStart = { x: 0, y: 0 };
+let dragMoved = false;
 let touchPanStart = null;
 let pinchStart = null;
 
@@ -20,17 +21,34 @@ const touchCenter = (a, b) => ({ x: (a.clientX + b.clientX) / 2, y: (a.clientY +
 function render() {
   const img = $('#viewerImg');
   const { scale, offset, dragging } = zoom;
-  img.style.transform = `translate(${offset.x}px, ${offset.y}px) scale(${scale})`;
+  if (view.tall) {
+    img.style.transform = '';
+    img.style.width = `${view.base * scale}px`;
+  } else {
+    img.style.width = '';
+    img.style.transform = `translate(${offset.x}px, ${offset.y}px) scale(${scale})`;
+  }
   img.classList.toggle('dragging', dragging);
-  img.style.cursor = scale > 1 ? (dragging ? 'grabbing' : 'grab') : 'zoom-in';
+  const grabbable = view.tall || scale > 1;
+  img.style.cursor = grabbable ? (dragging ? 'grabbing' : 'grab') : 'zoom-in';
   $('#vLevel').textContent = `${Math.round(scale * 100)}%`;
   $('#vSlider').value = String(Math.round(scale * 100));
 }
 
+function keepCenter(ratio) {
+  const stage = $('#viewerStage');
+  const midY = stage.clientHeight / 2;
+  const midX = stage.clientWidth / 2;
+  stage.scrollTop = (stage.scrollTop + midY) * ratio - midY;
+  stage.scrollLeft = (stage.scrollLeft + midX) * ratio - midX;
+}
+
 function setScale(next) {
+  const prev = zoom.scale;
   zoom.scale = clampScale(next);
   if (zoom.scale <= 1) zoom.offset = { x: 0, y: 0 };
   render();
+  if (view.tall) keepCenter(zoom.scale / prev);
 }
 
 export const zoomBy = (delta) => setScale(zoom.scale + delta);
@@ -40,6 +58,22 @@ function resetZoom() {
   zoom.offset = { x: 0, y: 0 };
   zoom.dragging = false;
   render();
+}
+
+function fit() {
+  const img = $('#viewerImg');
+  const stage = $('#viewerStage');
+  const css = getComputedStyle(stage);
+  const w = stage.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight);
+  const h = stage.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom);
+  view.tall = tooTallToFit(img, w, h);
+  view.base = Math.min(img.naturalWidth, w);
+  $('#viewer').classList.toggle('is-tall', view.tall);
+  render();
+}
+
+export function scrollViewer(key) {
+  return view.tall && scrollByKey($('#viewerStage'), key);
 }
 
 function syncFav() {
@@ -54,6 +88,8 @@ export function openViewer(strip = state.strip) {
   view.opener = document.activeElement;
   const img = $('#viewerImg');
   img.alt = `${comicTitle(strip.endpoint)}, ${formatDate(strip.date)}`;
+  view.tall = false;
+  $('#viewer').classList.remove('is-tall');
   img.src = imageUrl(strip);
   resetZoom();
   syncFav();
@@ -64,6 +100,7 @@ export function openViewer(strip = state.strip) {
 }
 
 export function closeViewer() {
+  $('#viewerStage').scrollTo(0, 0);
   $('#viewer').hidden = true;
   pinchStart = null;
   touchPanStart = null;
@@ -74,13 +111,15 @@ export function closeViewer() {
 
 function bindMouse(v, wrap, img) {
   wrap.addEventListener('wheel', (e) => {
+    if (view.tall && !e.ctrlKey) return;
     e.preventDefault();
     zoomBy(e.deltaY > 0 ? -0.12 : 0.12);
   }, { passive: false });
 
   img.addEventListener('mousedown', (e) => {
     e.preventDefault();
-    if (zoom.scale <= 1) return;
+    dragMoved = false;
+    if (!view.tall && zoom.scale <= 1) return;
     zoom.dragging = true;
     dragStart = { x: e.clientX, y: e.clientY };
     render();
@@ -88,9 +127,14 @@ function bindMouse(v, wrap, img) {
   img.addEventListener('dragstart', (e) => e.preventDefault());
 
   v.addEventListener('mousemove', (e) => {
-    if (!zoom.dragging || zoom.scale <= 1) return;
-    zoom.offset.x += e.clientX - dragStart.x;
-    zoom.offset.y += e.clientY - dragStart.y;
+    if (!zoom.dragging) return;
+    dragMoved = true;
+    if (view.tall) {
+      $('#viewerStage').scrollBy(dragStart.x - e.clientX, dragStart.y - e.clientY);
+    } else if (zoom.scale > 1) {
+      zoom.offset.x += e.clientX - dragStart.x;
+      zoom.offset.y += e.clientY - dragStart.y;
+    }
     dragStart = { x: e.clientX, y: e.clientY };
     render();
   });
@@ -119,7 +163,7 @@ function bindTouch(v, wrap) {
       render();
       return;
     }
-    if (e.touches.length === 1 && zoom.scale > 1) {
+    if (e.touches.length === 1 && zoom.scale > 1 && !view.tall) {
       e.preventDefault();
       zoom.dragging = true;
       touchPanStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
@@ -131,6 +175,10 @@ function bindTouch(v, wrap) {
     if (e.touches.length === 2 && pinchStart) {
       e.preventDefault();
       const [a, b] = e.touches;
+      if (view.tall) {
+        setScale(pinchStart.scale * (touchDistance(a, b) / pinchStart.distance));
+        return;
+      }
       const center = touchCenter(a, b);
       zoom.scale = clampScale(pinchStart.scale * (touchDistance(a, b) / pinchStart.distance));
       zoom.offset = {
@@ -152,7 +200,7 @@ function bindTouch(v, wrap) {
 
   wrap.addEventListener('touchend', (e) => {
     if (e.touches.length < 2) pinchStart = null;
-    if (e.touches.length === 1 && zoom.scale > 1) {
+    if (e.touches.length === 1 && zoom.scale > 1 && !view.tall) {
       zoom.dragging = true;
       touchPanStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
     } else {
@@ -199,7 +247,15 @@ export function initViewer() {
   paintShare($('#vShare'));
   $('#vShare').onclick = () => shareStrip(view.strip);
   $('#viewerStage').addEventListener('click', (e) => {
+    if (dragMoved) {
+      dragMoved = false;
+      return;
+    }
     if (!wrap.contains(e.target)) closeViewer();
+  });
+  img.addEventListener('load', fit);
+  addEventListener('resize', () => {
+    if (isOpen('viewer')) fit();
   });
   bindMouse(v, wrap, img);
   bindTouch(v, wrap);
