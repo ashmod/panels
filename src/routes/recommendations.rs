@@ -191,20 +191,18 @@ fn recommend(
 mod tests {
     use super::*;
 
-    fn comic(endpoint: &str, author: &str) -> Comic {
-        Comic {
-            endpoint: endpoint.to_string(),
-            title: endpoint.to_string(),
-            author: Some(author.to_string()),
-            available: true,
-            start_date: None,
-            source: "test".to_string(),
-            keywords: vec![],
-        }
+    fn comic(endpoint: &str) -> Comic {
+        serde_json::from_value(serde_json::json!({
+            "endpoint": endpoint,
+            "title": endpoint,
+            "author": endpoint,
+            "available": true,
+        }))
+        .expect("comic should deserialize")
     }
 
     fn catalog(entries: &[(&str, &[&str])]) -> (Vec<Comic>, HashMap<String, Vec<String>>) {
-        let comics = entries.iter().map(|(ep, _)| comic(ep, ep)).collect();
+        let comics = entries.iter().map(|(ep, _)| comic(ep)).collect();
         let tags = entries
             .iter()
             .map(|(ep, tags)| (ep.to_string(), tags.iter().map(|t| t.to_string()).collect()))
