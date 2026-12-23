@@ -10,6 +10,8 @@ const finePointer = matchMedia('(pointer: fine)');
 
 function saveSelected() {
   persist('selected', state.selected);
+  state.muted = new Set(state.selected.filter((ep) => state.muted.has(ep)));
+  persist('muted', [...state.muted]);
   state.prefetched = null;
   renderCast();
 }
@@ -238,12 +240,15 @@ async function pickRec(tile, ep) {
   syncRecsVisibility();
 }
 
-export function feelingLucky() {
-  const pool = state.comics.filter((c) => c.available !== false
+export function luckyComic() {
+  return pick(state.comics.filter((c) => c.available !== false
     && !state.selected.includes(c.endpoint)
-    && !(c.tags ?? []).includes('en-espanol'));
-  if (!pool.length) return;
-  const comic = pick(pool);
+    && !(c.tags ?? []).includes('en-espanol')));
+}
+
+export function feelingLucky() {
+  const comic = luckyComic();
+  if (!comic) return;
   addComic(comic.endpoint);
   syncLibrary();
   const sel = CSS.escape(comic.endpoint);

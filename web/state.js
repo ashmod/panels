@@ -3,6 +3,7 @@ import { formatDate } from './util.js';
 
 export const KEYS = {
   selected: 'panels_selected',
+  muted: 'panels_muted',
   favorites: 'panels_favorites',
   theme: 'panels_theme',
 };
@@ -23,6 +24,7 @@ export const state = {
   byEp: new Map(),
   plates: {},
   selected: readList(KEYS.selected) ?? [],
+  muted: new Set(readList(KEYS.muted)),
   favorites: readList(KEYS.favorites) ?? [],
   strip: null,
   stageEp: null,

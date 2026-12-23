@@ -122,6 +122,7 @@ async function boot() {
   state.comics = comics.sort((a, b) => a.title.localeCompare(b.title));
   state.comics.forEach((c) => state.byEp.set(c.endpoint, c));
   state.selected = state.selected.filter((ep) => state.byEp.has(ep));
+  state.muted = new Set(state.selected.filter((ep) => state.muted.has(ep)));
   renderCast();
   route();
 }

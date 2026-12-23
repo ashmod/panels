@@ -131,25 +131,46 @@
     </section>
 
     <section class="wrap view-feed" id="viewFeed" aria-label="Feed" hidden>
-      <div class="list-head">
-        <div>
-          <h1>Feed</h1>
-          <p>Random strips from your comics, as far as you care to scroll.</p>
+      <aside class="feed-side feed-lineup" id="feedLineup" aria-labelledby="lineupTitle">
+        <h2 class="side-title" id="lineupTitle">Your comics</h2>
+        <div class="lineup" id="lineup"></div>
+        <div class="side-actions">
+          <button class="btn btn-sm" type="button" data-action="library"><svg class="i"><use href="#i-plus"/></svg>Browse all</button>
+          <button class="btn btn-outline btn-sm" type="button" data-action="feed-lucky"><svg class="i"><use href="#i-dice"/></svg>I'm feeling lucky</button>
         </div>
+      </aside>
+      <div class="feed-main">
+        <div class="list-head">
+          <div>
+            <h1>Feed</h1>
+          </div>
+        </div>
+        <div class="scroller feed-filter" id="feedFilterWrap">
+          <button class="filter-add" type="button" data-action="library" aria-label="Add or remove comics" title="Add or remove comics"><svg class="i"><use href="#i-plus"/></svg></button>
+          <button class="filter-lucky" type="button" data-action="feed-lucky" aria-label="I'm feeling lucky" title="I'm feeling lucky"><svg class="i"><use href="#i-dice"/></svg></button>
+          <button class="scroll-btn prev" type="button" aria-label="Scroll filters left"><svg class="i"><use href="#i-left-2"/></svg></button>
+          <div class="scroll-row" id="feedFilter" aria-label="Show strips from"></div>
+          <button class="scroll-btn next" type="button" aria-label="Scroll filters right"><svg class="i"><use href="#i-right-2"/></svg></button>
+        </div>
+        <div id="feedList"></div>
+        <div class="list-empty" id="feedEmpty" hidden>
+          <h2 class="letter">Your feed fills up once you pick some comics.</h2>
+          <button class="btn btn-primary" type="button" data-action="library">Browse all comics</button>
+        </div>
+        <div class="list-empty" id="feedMuted" hidden>
+          <h2 class="letter">Every comic is muted.</h2>
+          <button class="btn btn-primary" id="unmuteBtn" type="button">Unmute all</button>
+        </div>
+        <p class="feed-note" id="feedNote" role="status" hidden></p>
+        <div class="feed-end" id="feedEnd"></div>
       </div>
-      <div class="scroller feed-filter" id="feedFilterWrap">
-        <button class="filter-add" type="button" data-action="library" aria-label="Add or remove comics" title="Add or remove comics"><svg class="i"><use href="#i-plus"/></svg></button>
-        <button class="scroll-btn prev" type="button" aria-label="Scroll filters left"><svg class="i"><use href="#i-left-2"/></svg></button>
-        <div class="scroll-row" id="feedFilter" aria-label="Show strips from"></div>
-        <button class="scroll-btn next" type="button" aria-label="Scroll filters right"><svg class="i"><use href="#i-right-2"/></svg></button>
-      </div>
-      <div id="feedList"></div>
-      <div class="list-empty" id="feedEmpty" hidden>
-        <h2 class="letter">Your feed fills up once you pick some comics.</h2>
-        <button class="btn btn-primary" type="button" data-action="library">Browse all comics</button>
-      </div>
-      <p class="feed-note" id="feedNote" role="status" hidden></p>
-      <div class="feed-end" id="feedEnd"></div>
+      <aside class="feed-side feed-suggest" id="feedSuggest" aria-labelledby="suggestTitle" hidden>
+        <h2 class="side-title" id="suggestTitle">You might like</h2>
+        <div id="suggestions"></div>
+        <div class="side-actions">
+          <button class="btn btn-sm" id="moreSuggestions" type="button"><svg class="i"><use href="#i-shuffle"/></svg>Show others</button>
+        </div>
+      </aside>
     </section>
 
     <section class="wrap view-favs" id="viewFavorites" aria-label="Favorites" hidden>
